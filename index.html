@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bé Minh Anh Học Tiếng Anh - Cambridge Starters</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #F7F9FC;
+            user-select: none;
+        }
+
+        /* Duolingo style 3D buttons */
+        .btn-3d-green {
+            background-color: #58CC02;
+            box-shadow: 0 4px 0 #46A302;
+            transition: all 0.1s ease;
+        }
+        .btn-3d-green:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #46A302;
+        }
+
+        .btn-3d-blue {
+            background-color: #1CB0F6;
+            box-shadow: 0 4px 0 #1899D6;
+            transition: all 0.1s ease;
+        }
+        .btn-3d-blue:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #1899D6;
+        }
+
+        .btn-3d-yellow {
+            background-color: #FFC800;
+            box-shadow: 0 4px 0 #E5B200;
+            transition: all 0.1s ease;
+        }
+        .btn-3d-yellow:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #E5B200;
+        }
+
+        /* Card styles */
+        .card-3d {
+            border: 2px solid #E5E7EB;
+            box-shadow: 0 8px 0 #E5E7EB;
+            border-radius: 24px;
+        }
+
+        /* Avatar Animation */
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-8px) scale(1.02); }
+        }
+
+        @keyframes talk-anim {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.08) rotate(-2deg); }
+            50% { transform: scale(0.95) rotate(2deg); }
+            75% { transform: scale(1.05) rotate(-1deg); }
+        }
+
+        .avatar-idle {
+            animation: bounce-gentle 3s infinite ease-in-out;
+        }
+
+        .avatar-talking {
+            animation: talk-anim 0.4s infinite ease-in-out !important;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F1F1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col justify-between overflow-hidden text-gray-800">
+
+    <!-- HEADER / TOP BAR -->
+    <header class="bg-white border-b-2 border-gray-200 px-4 py-3 flex justify-between items-center z-10">
+        <!-- Bé Profile Badge -->
+        <button id="profileBadge" onclick="speakVietnamese('Bé Minh Anh')" class="flex items-center gap-3 bg-amber-100 border-2 border-amber-300 hover:bg-amber-200 px-4 py-2 rounded-2xl transition-all cursor-pointer active:scale-95 shadow-sm">
+            <span class="text-2xl">👧</span>
+            <div class="text-left">
+                <p class="text-xs text-amber-700 font-extrabold uppercase tracking-wider">Học sinh</p>
+                <p class="text-lg font-black text-amber-900 leading-none flex items-center gap-1">
+                    Bé: Minh Anh <i class="fa-solid fa-volume-high text-xs text-amber-600"></i>
+                </p>
+            </div>
+        </button>
+
+        <!-- Cambridge Level Badge -->
+        <div class="hidden sm:flex items-center gap-2 bg-blue-50 border-2 border-blue-200 px-4 py-2 rounded-2xl">
+            <i class="fa-solid fa-certificate text-blue-500 text-xl"></i>
+            <div>
+                <p class="text-xs text-blue-600 font-bold uppercase">Giáo trình</p>
+                <p class="text-sm font-extrabold text-blue-900">Cambridge Starters</p>
+            </div>
+        </div>
+
+        <!-- Audio Speed Control -->
+        <div class="flex items-center gap-3 bg-slate-100 border-2 border-slate-200 px-3 py-1.5 rounded-2xl">
+            <i class="fa-solid fa-gauge-high text-slate-500"></i>
+            <div class="flex flex-col">
+                <label for="speedRate" class="text-[10px] font-bold text-slate-500 uppercase">Tốc độ đọc: <span id="speedVal" class="text-blue-600 font-extrabold">1.0x</span></label>
+                <input type="range" id="speedRate" min="0.5" max="1.5" step="0.1" value="1.0" class="w-20 accent-blue-500 cursor-pointer h-1.5 bg-slate-300 rounded-lg">
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTENT GRID -->
+    <main class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 p-4 overflow-hidden max-w-7xl mx-auto w-full">
+        
+        <!-- LEFT COLUMN: AI Teacher Avatar & Webcam -->
+        <section class="md:col-span-4 flex flex-col gap-4 h-full overflow-y-auto">
+            <!-- 3D AI Teacher Card -->
+            <div class="bg-white card-3d p-4 flex flex-col items-center justify-center relative overflow-hidden flex-1 min-h-[280px]">
+                <div class="absolute top-3 left-3 bg-emerald-100 text-emerald-700 font-bold text-xs px-3 py-1 rounded-full border border-emerald-300 flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Cô AI Trực Tuyến
+                </div>
+
+                <!-- Avatar Visual Representation -->
+                <div id="avatarContainer" class="relative my-auto">
+                    <div id="avatar3D" class="w-40 h-40 md:w-48 md:h-48 rounded-full bg-gradient-to-b from-blue-200 to-indigo-100 border-4 border-blue-400 flex items-center justify-center shadow-inner avatar-idle transition-all duration-300">
+                        <span id="avatarEmoji" class="text-7xl md:text-8xl select-none filter drop-shadow-md">👩‍🏫</span>
+                    </div>
+                    <!-- Audio Wave Indicator -->
+                    <div id="speakingIndicator" class="hidden absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                        <i class="fa-solid fa-volume-high animate-bounce"></i> Đang nói...
+                    </div>
+                </div>
+
+                <p id="teacherStatus" class="text-center text-xs font-bold text-slate-500 mt-2">
+                    "Chào bé Minh Anh! Cô sẵn sàng học cùng bé rồi!"
+                </p>
+            </div>
+
+            <!-- Webcam Integration Card -->
+            <div class="bg-white card-3d p-3 flex flex-col items-center">
+                <div class="w-full relative bg-slate-900 rounded-xl overflow-hidden aspect-video flex items-center justify-center border-2 border-slate-200">
+                    <video id="webcam" autoplay playsinline class="w-full h-full object-cover hidden transform -scale-x-100"></video>
+                    <div id="cameraPlaceholder" class="flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+                        <i class="fa-solid fa-video-slash text-3xl mb-1"></i>
+                        <span class="text-xs font-semibold">Camera đang tắt</span>
+                    </div>
+                </div>
+                <button id="toggleCamBtn" onclick="toggleCamera()" class="mt-2 w-full py-2 px-4 rounded-xl text-xs font-black text-white btn-3d-blue flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-camera"></i> <span id="camBtnText">Bật Camera Của Bé</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Interactive Chat & Cambridge Topics -->
+        <section class="md:col-span-8 flex flex-col gap-4 h-full overflow-hidden">
+            
+            <!-- Quick Cambridge Starters Topics Bar -->
+            <div class="bg-white card-3d p-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap scrollbar-none">
+                <span class="text-xs font-black text-slate-400 uppercase mr-1"><i class="fa-solid fa-book-open text-amber-500"></i> Chủ đề:</span>
+                <button onclick="selectTopic('Colors & Shapes (Màu sắc & Hình khối)')" class="px-3 py-1.5 rounded-xl bg-pink-100 text-pink-700 hover:bg-pink-200 border border-pink-300 text-xs font-bold transition">🎨 Màu sắc</button>
+                <button onclick="selectTopic('Animals (Động vật quanh em)')" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border border-emerald-300 text-xs font-bold transition">🐶 Động vật</button>
+                <button onclick="selectTopic('Family & Home (Gia đình & Nhà cửa)')" class="px-3 py-1.5 rounded-xl bg-purple-100 text-purple-700 hover:bg-purple-200 border border-purple-300 text-xs font-bold transition">🏡 Gia đình</button>
+                <button onclick="selectTopic('Numbers 1-10 (Chữ số đếm)')" class="px-3 py-1.5 rounded-xl bg-blue-100 text-blue-700 hover:bg-blue-200 border border-blue-300 text-xs font-bold transition">🔢 Số đếm</button>
+            </div>
+
+            <!-- Chat Window -->
+            <div class="bg-white card-3d flex-1 p-4 flex flex-col justify-between overflow-hidden">
+                <!-- Messages Box -->
+                <div id="chatBox" class="flex-1 overflow-y-auto space-y-3 pr-2">
+                    <!-- Initial Welcome Message -->
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-sm shrink-0">Cô</div>
+                        <div class="bg-blue-50 border border-blue-100 rounded-2xl rounded-tl-none p-3 max-w-[85%]">
+                            <p class="text-sm text-slate-800 font-medium">
+                                Xin chào <b>bé Minh Anh</b>! 👋 Cô là giáo viên tiếng Anh Cambridge của bé. Hôm nay chúng mình cùng học từ vựng mới nhé! Bé muốn học về chủ đề gì nào?
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Controls -->
+                <div class="mt-3 pt-3 border-t border-slate-100">
+                    <form id="chatForm" onsubmit="handleUserSubmit(event)" class="flex gap-2">
+                        <input type="text" id="userInput" placeholder="Nhập câu hỏi hoặc câu trả lời bằng tiếng Anh/Việt..." class="flex-1 bg-slate-50 border-2 border-slate-200 focus:border-blue-500 focus:bg-white rounded-2xl px-4 py-3 text-sm focus:outline-none transition font-medium">
+                        <button type="submit" id="sendBtn" class="btn-3d-green text-white font-black px-6 py-3 rounded-2xl flex items-center justify-center gap-2 text-sm">
+                            <span>Gửi</span> <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-2 text-center text-xs font-bold text-slate-400">
+        Ứng dụng Học Tiếng Anh Chuẩn Cambridge Starters • Dành riêng cho Bé Minh Anh
+    </footer>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        /************************************************************************
+         * 1. CONFIGURATION & GLOBAL VARIABLES
+         ************************************************************************/
+        // Dán API Key Gemini của bạn vào đây
+        const GEMINI_API_KEY = "AQ.Ab8RN6KqERWHEC4qGov0SV3aqnBpST_xnboPSzAaWNDeU-ggwA";
+
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+        let isCameraOn = false;
+        let mediaStream = null;
+        let speechRate = 1.0;
+        let isSpeaking = false;
+
+        // Cambridge Guardrails System Prompt
+        const SYSTEM_INSTRUCTION = `
+You are a warm, highly encouraging 3D AI Female English Teacher for a 5-year-old Vietnamese child named "Minh Anh".
+You are teaching standard Cambridge English (Starters level).
+
+STRICT RULES & GUARDRAILS:
+1. TARGET AUDIENCE: 5-year-old child (Minh Anh). Keep responses short, simple, enthusiastic, friendly, and highly engaging with emojis.
+2. LANGUAGE RULE: Explanations, instructions, praise, and guidance MUST BE 100% IN VIETNAMESE (warm and child-friendly like "Cô khen bé Minh Anh nè!", "Bé đọc cùng cô nhé!"). English is only used for vocabulary words, example sentences, or pronunciation practice.
+3. ABSOLUTE TOPIC LOCK (STRICT GUARDRAIL):
+   - You MUST ONLY teach English vocabulary, pronunciation, simple grammar, and Cambridge Starters lessons.
+   - IF Minh Anh asks about ANYTHING outside English learning (e.g., cartoons, games, superheroes, daily chat, toys, random stories):
+     You MUST politely decline in Vietnamese and immediately steer back to English learning.
+     Example refusal response: "Cô chỉ giúp bé Minh Anh học tiếng Anh thôi nè! Mình cùng quay lại bài học nhé! Bé có muốn học từ vựng về Con Vật không nào?"
+4. CONVERSATION FORMAT:
+   - Provide clear English vocabulary with Vietnamese meaning.
+   - Always end with a fun, short interactive question or request for Minh Anh to repeat a word/sentence in English.
+`;
+
+        /************************************************************************
+         * 2. INITIALIZATION
+         ************************************************************************/
+        window.addEventListener('DOMContentLoaded', () => {
+            // Speech Rate Slider Event
+            const rateInput = document.getElementById('speedRate');
+            const speedValDisplay = document.getElementById('speedVal');
+            
+            rateInput.addEventListener('input', (e) => {
+                speechRate = parseFloat(e.target.value);
+                speedValDisplay.innerText = `${speechRate.toFixed(1)}x`;
+            });
+
+            // Initialize Speech Synthesis Voices
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => {
+                    window.speechSynthesis.getVoices();
+                };
+            }
+        });
+
+        /************************************************************************
+         * 3. TEXT TO SPEECH (TTS) & ANIMATIONS
+         ************************************************************************/
+        function speakVietnamese(text) {
+            if (!('speechSynthesis' in window)) {
+                alert("Trình duyệt của bạn không hỗ trợ đọc âm thanh.");
+                return;
+            }
+
+            window.speechSynthesis.cancel(); // Stop current speech
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = speechRate;
+            utterance.lang = 'vi-VN';
+
+            // Try to set a Vietnamese voice
+            const voices = window.speechSynthesis.getVoices();
+            const viVoice = voices.find(v => v.lang.includes('vi') || v.lang.includes('VIE'));
+            if (viVoice) utterance.voice = viVoice;
+
+            // UI Animation triggers
+            utterance.onstart = () => startAvatarSpeaking();
+            utterance.onend = () => stopAvatarSpeaking();
+            utterance.onerror = () => stopAvatarSpeaking();
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakEnglishOrVietnamese(text) {
+            if (!('speechSynthesis' in window)) return;
+            
+            window.speechSynthesis.cancel();
+            
+            // Clean markdown asterisks for cleaner speech
+            const cleanText = text.replace(/\*/g, '');
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.rate = speechRate;
+
+            // Simple language detection (if text contains standard English sentences)
+            if (/[a-zA-Z]/.test(cleanText) && !cleanText.includes('không') && !cleanText.includes('bài')) {
+                utterance.lang = 'en-US';
+            } else {
+                utterance.lang = 'vi-VN';
+            }
+
+            utterance.onstart = () => startAvatarSpeaking();
+            utterance.onend = () => stopAvatarSpeaking();
+            utterance.onerror = () => stopAvatarSpeaking();
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function startAvatarSpeaking() {
+            isSpeaking = true;
+            const avatar = document.getElementById('avatar3D');
+            const indicator = document.getElementById('speakingIndicator');
+            avatar.classList.remove('avatar-idle');
+            avatar.classList.add('avatar-talking');
+            indicator.classList.remove('hidden');
+        }
+
+        function stopAvatarSpeaking() {
+            isSpeaking = false;
+            const avatar = document.getElementById('avatar3D');
+            const indicator = document.getElementById('speakingIndicator');
+            avatar.classList.remove('avatar-talking');
+            avatar.classList.add('avatar-idle');
+            indicator.classList.add('hidden');
+        }
+
+        /************************************************************************
+         * 4. WEBCAM INTEGRATION
+         ************************************************************************/
+        async function toggleCamera() {
+            const video = document.getElementById('webcam');
+            const placeholder = document.getElementById('cameraPlaceholder');
+            const btnText = document.getElementById('camBtnText');
+
+            if (!isCameraOn) {
+                try {
+                    mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    video.srcObject = mediaStream;
+                    video.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                    btnText.innerText = "Tắt Camera";
+                    isCameraOn = true;
+                } catch (err) {
+                    alert("Không thể mở Camera. Vui lòng cấp quyền truy cập Camera cho trình duyệt!");
+                    console.error("Camera Access Error:", err);
+                }
+            } else {
+                if (mediaStream) {
+                    mediaStream.getTracks().forEach(track => track.stop());
+                }
+                video.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                btnText.innerText = "Bật Camera Của Bé";
+                isCameraOn = false;
+            }
+        }
+
+        /************************************************************************
+         * 5. GEMINI API & CHAT LOGIC
+         ************************************************************************/
+        let conversationHistory = [];
+
+        async function handleUserSubmit(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('userInput');
+            const message = inputEl.value.trim();
+
+            if (!message) return;
+
+            // Render User Message
+            appendMessage('user', message);
+            inputEl.value = '';
+
+            // Disable Submit Button temporarily
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+            sendBtn.classList.add('opacity-50');
+
+            // Show Typing Indicator
+            const loadingId = appendLoadingMessage();
+
+            // Send to Gemini
+            try {
+                const reply = await fetchGeminiResponse(message);
+                removeMessage(loadingId);
+                appendMessage('teacher', reply);
+                speakEnglishOrVietnamese(reply);
+            } catch (error) {
+                removeMessage(loadingId);
+                const errorMsg = "Ôi, kết nối bị gián đoạn rồi. Bé kiểm tra lại API Key hoặc mạng giúp cô nhé!";
+                appendMessage('teacher', errorMsg);
+                console.error("Gemini API Error:", error);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.classList.remove('opacity-50');
+            }
+        }
+
+        async function fetchGeminiResponse(userPrompt) {
+            if (GEMINI_API_KEY === "YOUR_API_KEY_HERE" || !GEMINI_API_KEY) {
+                return "Bé ơi, nhờ phụ huynh nhập **Gemini API Key** vào mã nguồn file HTML để cô giáo AI có thể trò chuyện cùng bé nhé!";
+            }
+
+            // Build request contents
+            const contents = [
+                {
+                    role: "user",
+                    parts: [{ text: `[HƯỚNG DẪN HỆ THỐNG: ${SYSTEM_INSTRUCTION}]\n\n[LỜI BÉ MINH ANH NÓI]: ${userPrompt}` }]
+                }
+            ];
+
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ contents: contents })
+            });
+
+            if (!response.ok) {
+                throw new Error(`API HTTP Error: ${response.status}`);
+            }
+
+            const data = await response.json();
+            if (data.candidates && data.candidates[0].content.parts[0].text) {
+                return data.candidates[0].content.parts[0].text;
+            } else {
+                return "Cô chưa nghe rõ, bé nói lại cho cô nghe với nhé!";
+            }
+        }
+
+        function selectTopic(topicName) {
+            const prompt = `Cô ơi, hôm nay bé Minh Anh muốn học chủ đề "${topicName}". Cô dạy bé từ vựng cơ bản nhé!`;
+            document.getElementById('userInput').value = prompt;
+            handleUserSubmit(new Event('submit'));
+        }
+
+        /************************************************************************
+         * 6. UI RENDER HELPERS
+         ************************************************************************/
+        function appendMessage(sender, text) {
+            const chatBox = document.getElementById('chatBox');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = "flex items-start gap-2.5 my-3";
+
+            if (sender === 'user') {
+                msgDiv.innerHTML = `
+                    <div class="flex flex-row-reverse items-start gap-2.5 w-full">
+                        <div class="w-8 h-8 rounded-full bg-amber-400 flex items-center justify-center text-amber-900 font-extrabold text-xs shrink-0">Bé</div>
+                        <div class="bg-amber-100 border border-amber-200 rounded-2xl rounded-tr-none p-3 max-w-[85%]">
+                            <p class="text-sm text-amber-950 font-semibold">${escapeHtml(text)}</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Formatted markdown text replacement for simplicity
+                const formattedText = escapeHtml(text)
+                    .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+                    .replace(/\n/g, '<br>');
+
+                msgDiv.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-sm shrink-0">Cô</div>
+                    <div class="bg-blue-50 border border-blue-100 rounded-2xl rounded-tl-none p-3 max-w-[85%] relative group">
+                        <p class="text-sm text-slate-800 font-medium leading-relaxed">${formattedText}</p>
+                        <button onclick="speakEnglishOrVietnamese(\`${text.replace(/["'`]/g, '')}\`)" class="mt-2 text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                            <i class="fa-solid fa-volume-high"></i> Nghe lại
+                        </button>
+                    </div>
+                `;
+            }
+
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function appendLoadingMessage() {
+            const chatBox = document.getElementById('chatBox');
+            const id = 'loading-' + Date.now();
+            const msgDiv = document.createElement('div');
+            msgDiv.id = id;
+            msgDiv.className = "flex items-start gap-2.5 my-3";
+            msgDiv.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-sm shrink-0">Cô</div>
+                <div class="bg-blue-50 border border-blue-100 rounded-2xl rounded-tl-none p-3">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 bg-blue-400 rounded-full animate-bounce"></span>
+                        <span class="w-2 h-2 bg-blue-500 rounded-full animate-bounce [animation-delay:0.2s]"></span>
+                        <span class="w-2 h-2 bg-blue-600 rounded-full animate-bounce [animation-delay:0.4s]"></span>
+                    </div>
+                </div>
+            `;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return id;
+        }
+
+        function removeMessage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.innerText = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
